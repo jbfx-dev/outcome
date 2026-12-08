@@ -2,7 +2,7 @@
 """Hyperliquid Wrapped share-card renderer.
 
 Usage:
-    python3 render.py card.json out.png [story|feed]
+    python3 render.py card.json out.jpg [story|feed]     (.png also works, much larger)
 
 card.json is the `card` object from /api/wrapped/wrap (wrapped/derive.js
 cardModel), plus an optional "seed" string (the wallet list) that varies the
@@ -374,7 +374,13 @@ def render(card, out_path, fmt="story"):
     room = W - 48 - right_w - 40 - (lx + ms + 32)
     d.text((lx + ms + 32, fy + ms // 2), label, font=fit(d, label, int(60 * k), room, 900), fill=bone, anchor="lm")
 
-    add_grain(im, seed).save(out_path, "PNG", optimize=True)
+    out = add_grain(im, seed)
+    if out_path.lower().endswith((".jpg", ".jpeg")):
+        # Grain makes PNGs huge (3 MB+). JPEG at this quality is about a fifth of
+        # that with no visible loss; full chroma keeps the coloured type crisp.
+        out.save(out_path, "JPEG", quality=88, subsampling=0, progressive=True)
+    else:
+        out.save(out_path, "PNG")
     return out_path
 
 
