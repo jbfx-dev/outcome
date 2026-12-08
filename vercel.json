@@ -10,6 +10,14 @@
     },
     "api/lb.js": {
       "maxDuration": 60
+    },
+    "api/wrapped.js": {
+      "includeFiles": "wrapped/{derive.js,vol-dist.json,whales.json},leaderboard/derive.js",
+      "maxDuration": 60
+    },
+    "api/wrapped-card.py": {
+      "includeFiles": "api/_kit_wrapped/**",
+      "maxDuration": 60
     }
   },
   "redirects": [
@@ -102,6 +110,18 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/wrapped/s/:w",
+      "destination": "/api/wrapped?_r=share&w=:w"
+    },
+    {
+      "source": "/wrapped-card/:slug.png",
+      "destination": "/api/wrapped-card?slug=:slug"
+    },
+    {
+      "source": "/api/wrapped/:route",
+      "destination": "/api/wrapped?_r=:route"
+    },
     {
       "source": "/card/:slug.png",
       "destination": "/api/card"

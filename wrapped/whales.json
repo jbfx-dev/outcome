@@ -1,0 +1,4 @@
+{
+  "_note": "Add a wallet only when its owner has publicly claimed it. 'proof' must link to that claim. Empty until Jack and Justin curate the list.",
+  "whales": []
+}
