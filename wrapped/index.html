@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hyperliquid Wrapped 2026</title>
+<meta name="description" content="Your year on Hyperliquid, wrapped. Paste a wallet, get your card.">
+<meta property="og:title" content="Hyperliquid Wrapped 2026">
+<meta property="og:description" content="Your year on Hyperliquid, wrapped. Paste a wallet, get your card.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+<style>
+@font-face{font-family:"PPN";src:url(/fonts/PPNeueCorp-ExtraBoldCondensed.otf) format("opentype");font-display:swap}
+:root{--bg:#1c1c1c;--ink:#f4f4f0;--dim:#8d8d8d;--line:#333;--mint:#96f5dc;--green:#1aff8f;--blue:#2f6bff;--purple:#8b45ff;--coral:#f4607a;--yellow:#ddff3a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+main{max-width:560px;margin:0 auto;min-height:100dvh;padding:28px 22px 40px;display:flex;flex-direction:column}
+.view{display:none;flex:1;flex-direction:column}
+.view.on{display:flex}
+h1{font-family:PPN,Impact,sans-serif;text-transform:uppercase;font-size:clamp(64px,17vw,112px);line-height:.84;margin:0 0 18px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--mint)}
+.sub{color:var(--dim);font-size:17px;line-height:1.45;margin:0 0 26px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--mint);margin-bottom:18px;text-transform:uppercase}
+.field{display:flex;gap:8px;margin-bottom:8px}
+.field input{flex:1;min-width:0;background:#111;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:600 15px ui-monospace,Menlo,monospace;padding:16px 14px;outline:0}
+.field input:focus{border-color:var(--mint)}
+.field .x{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:12px;width:48px;font-size:18px}
+.link{background:none;border:0;color:var(--mint);font-weight:600;font-size:15px;padding:8px 0;text-align:left}
+.go{margin-top:14px;background:var(--mint);color:#06231c;border:0;border-radius:12px;font-weight:900;font-size:18px;padding:18px}
+.go:disabled{opacity:.5}
+.msg{min-height:22px;color:var(--coral);font-size:14px;margin-top:10px}
+.fine{margin-top:auto;padding-top:28px;color:#666;font-size:12.5px;line-height:1.5}
+.fine a{color:#888}
+.whales{margin-top:30px}.whales h2{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.whales button{display:block;width:100%;text-align:left;background:#111;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;margin-bottom:8px;font-weight:600}
+
+/* loader: full-frame colour layers in the logo's shape pulse in and out, as in
+   the logo film, over a panel where the work is typed out line by line */
+#loading{position:fixed;inset:0;max-width:560px;margin:0 auto;overflow:hidden;background:#2f6bff;transition:background .5s}
+.pulse{position:absolute;inset:0 0 30% 0}
+.pulse i,.pulse svg{position:absolute;left:50%;top:50%;transform-origin:center;will-change:transform}
+.pulse i{width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;animation:orb 3.4s ease-in-out infinite}
+.pulse i+i{animation-delay:-1.7s}
+@keyframes orb{0%,100%{transform:scale(.34)}50%{transform:scale(1)}}
+.pulse svg{width:min(44vmin,250px);margin:calc(min(44vmin,250px) * -.616) 0 0 calc(min(44vmin,250px) * -.5);animation:pulse 2.8s ease-in-out infinite;animation-delay:calc(var(--i) * -.34s);transition:transform .55s cubic-bezier(.7,0,.2,1),opacity .4s}
+@keyframes pulse{0%,100%{transform:scale(calc(var(--s) * .68)) rotate(-6deg)}50%{transform:scale(calc(var(--s) * 1.32)) rotate(7deg)}}
+.typed{position:absolute;left:0;right:0;bottom:0;height:30%;background:#1c1c1c;padding:20px 22px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.typed div{font-family:PPN,Impact,sans-serif;text-transform:uppercase;font-size:clamp(30px,9.2vw,46px);line-height:1;color:#f4f4f0;opacity:.3;white-space:nowrap}
+.typed div:last-child{opacity:1;color:var(--mint)}
+.typed div:last-child::after{content:"";display:inline-block;width:.42em;height:.72em;margin-left:.08em;background:var(--mint);animation:caret .7s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+/* finish: everything collapses to the white mark on charcoal */
+#loading.done{background:#1c1c1c}
+#loading.done .pulse{inset:0}
+#loading.done .pulse i{animation:none;transform:scale(0);transition:transform .45s}
+#loading.done .pulse svg{animation:none;transform:scale(0);opacity:0}
+#loading.done .pulse svg:last-child{transform:scale(.8);opacity:1}
+#loading.done .typed{opacity:0;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){.pulse i,.pulse svg{animation:none}}
+
+/* story: full-bleed gradient fields with a halftone layer, type as the image */
+#story{position:fixed;inset:0;max-width:560px;margin:0 auto;padding:0;user-select:none;cursor:pointer;overflow:hidden;background:#0d0d0d}
+.bars{position:absolute;z-index:3;top:14px;left:16px;right:16px;display:flex;gap:4px;margin:0}
+.bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}.bars i.done{background:#f4f4f0}
+#slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;padding:56px 22px 54px;color:var(--ink2,#f4f4f0);background:var(--bgc,#141416)}
+.slide.on{display:flex}
+.slide canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.slide canvas.glow{animation:breathe2 9s ease-in-out infinite alternate;transform-origin:50% 0%}
+@keyframes breathe2{to{transform:scale(1.04)}}
+.slide .grain{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-size:160px 160px}
+.slide>.in{position:relative;z-index:2;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.k{font-size:clamp(22px,6.2vw,30px);font-weight:900;letter-spacing:-.01em;line-height:1.05;margin-bottom:14px}
+.big{font-family:PPN,Impact,sans-serif;font-size:120px;line-height:.86;text-transform:uppercase;margin:0 0 14px -3px;white-space:nowrap;transform-origin:left bottom}
+.big.wrap{white-space:normal;line-height:.82}
+.big.lines{white-space:pre-line;line-height:.84}
+.p{font-size:clamp(19px,5.2vw,24px);font-weight:700;line-height:1.22;letter-spacing:-.01em;margin:0 0 8px;max-width:20em}
+.p{color:#f4f4f0}
+.p b{font-weight:900;background:var(--ink2,#f4f4f0);color:var(--chip,#141416);padding:0 .28em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ol.mk{list-style:none;padding:0;margin:4px 0 14px}
+ol.mk li{display:flex;align-items:baseline;gap:12px;font-family:PPN,Impact,sans-serif;text-transform:uppercase;font-size:clamp(64px,21vw,112px);line-height:.84;white-space:nowrap;overflow:hidden}
+ol.mk li em{font:900 clamp(18px,5vw,24px) Inter,sans-serif;font-style:normal;opacity:.55;width:1em}
+ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;text-transform:none;padding-left:8px}
+.clock{display:flex;align-items:flex-end;gap:4px;height:15vh;max-height:130px;margin:0 0 14px}
+.clock i{flex:1;background:var(--ink2);opacity:.3;border-radius:3px 3px 0 0;min-height:4px}.clock i.pk{opacity:1}
+.hint{position:absolute;z-index:3;bottom:18px;left:0;right:0;text-align:center;font-size:13px;font-weight:700;color:#f4f4f0;opacity:.45;padding:0}
+@media (prefers-reduced-motion:reduce){.slide canvas.glow,.slide>.in{animation:none}}
+
+/* card */
+#card{align-items:center}
+.cardimg{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:14px;background:#111;display:block;margin:0 auto 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.row{display:flex;gap:8px;width:100%;margin-bottom:8px}
+.btn{flex:1;background:#111;border:1px solid var(--line);color:var(--ink);border-radius:12px;font-weight:800;font-size:15px;padding:15px 8px;text-decoration:none;text-align:center}
+.btn.pri{background:var(--mint);color:#06231c;border-color:var(--mint)}
+.tog{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px;margin:6px 0 14px;align-self:flex-start}
+.note{color:var(--dim);font-size:13px;line-height:1.5;width:100%}
+.note.warn{color:var(--yellow)}
+</style>
+</head>
+<body>
+<main>
+  <!-- home -->
+  <section class="view on" id="home">
+    <div class="eyebrow">Hyperliquid Wrapped 2026</div>
+    <h1>Your year,<br><em>wrapped.</em></h1>
+    <p class="sub">Paste a Hyperliquid wallet. Get your 2026 in one card. No connect, no signature.</p>
+    <div id="fields"></div>
+    <button class="link" id="add">+ Add another wallet to merge</button>
+    <button class="go" id="go">Wrap it</button>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="whales" id="whales" hidden><h2>Whale wraps</h2><div id="whalelist"></div></div>
+    <p class="fine">Reads public Hyperliquid data only. Built by <a href="https://outcome.xyz" target="_blank" rel="noopener">Outcome</a>. Not affiliated with Hyperliquid.</p>
+  </section>
+
+  <!-- loader -->
+  <section class="view" id="loading">
+    <div class="pulse" id="pulse"></div>
+    <div class="typed" id="log" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- story -->
+  <section class="view" id="story">
+    <div id="slides"></div>
+    <div class="bars" id="bars"></div>
+    <div class="hint" id="hint">Tap to continue</div>
+  </section>
+
+  <!-- card -->
+  <section class="view" id="card">
+    <img class="cardimg" id="cardimg" alt="Your Hyperliquid Wrapped card">
+    <label class="tog"><input type="checkbox" id="hide"> Hide dollar amounts</label>
+    <div class="row"><a class="btn pri" id="xpost" target="_blank" rel="noopener">Post on X</a><button class="btn" id="copy">Copy link</button></div>
+    <div class="row"><button class="btn" id="dl-all">Save all slides for an X carousel</button></div>
+    <div class="row"><a class="btn" id="dl-story" download>Save story 9:16</a><a class="btn" id="dl-feed" download>Save post 4:5</a></div>
+    <div class="row"><button class="btn" id="again">Wrap another wallet</button><button class="btn" id="replay">Replay</button></div>
+    <p class="note warn" id="carderr" hidden></p>
+    <p class="note warn" id="partial" hidden>Partial history: this wallet has more fills than Hyperliquid's public API returns, so volume and trade counts are a floor. PnL is Hyperliquid's own figure.</p>
+    <p class="note" id="subs" hidden></p>
+  </section>
+</main>
+
+<script src="derive.js"></script>
+<script>
+(function () {
+  const D = window.WrappedDerive;
+  const $ = (id) => document.getElementById(id);
+  const API = '/api/wrapped/wrap';
+  const MAX = 5, MIN_LOAD_MS = new URLSearchParams(location.search).has('fast') ? 700 : 7000; // ?fast skips the loader wait, for design review
+  const COLORS = ['#f4f4f0', '#f4607a', '#8b45ff', '#2f6bff', '#ddff3a', '#1aff8f'];
+  const MARK = '<path d="M328.373 0L232.985 181.528H130.652L128.14 186.798L106.792 231.575H0L78.0242 83.4806H88.5718C144.657 83.4806 196.284 51.3822 225.378 0H328.373Z"/><path d="M351 200.059L273.128 348.609H262.594C206.313 348.609 154.729 380.585 125.575 432.318H22.5811L118.118 250.24H220.414L222.94 245.014L244.663 200.059H351Z"/>';
+  const tz = -new Date().getTimezoneOffset();
+  let wrap = null, slide = 0, slidesData = [];
+
+  function show(id) { document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === id)); window.scrollTo(0, 0); }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------------------------------------------------------------- home ---
+  function addField(value) {
+    const wrapEl = $('fields');
+    if (wrapEl.children.length >= MAX) return;
+    const row = document.createElement('div'); row.className = 'field';
+    row.innerHTML = '<input placeholder="0x..." spellcheck="false" autocomplete="off" inputmode="text"><button class="x" aria-label="Remove">&times;</button>';
+    row.querySelector('input').value = value || '';
+    row.querySelector('.x').onclick = () => { if (wrapEl.children.length > 1) row.remove(); else row.querySelector('input').value = ''; sync(); };
+    row.querySelector('input').addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
+    // Pasting several addresses at once fills several fields.
+    row.querySelector('input').addEventListener('paste', (e) => {
+      const found = (e.clipboardData.getData('text').match(/0x[0-9a-fA-F]{40}/g) || []);
+      if (found.length > 1) { e.preventDefault(); row.querySelector('input').value = found[0]; found.slice(1).forEach(addField); sync(); }
+    });
+    wrapEl.appendChild(row); sync();
+  }
+  function sync() { $('add').hidden = $('fields').children.length >= MAX; }
+  function wallets() {
+    return [...new Set([...document.querySelectorAll('#fields input')].map((i) => i.value.trim().toLowerCase()).filter(Boolean))];
+  }
+  $('add').onclick = () => addField('');
+
+  // -------------------------------------------------------------- loader ---
+  // Outer to inner, as in the logo film: two circles behind, then the mark in each colour.
+  const LAYERS = [['#ddff3a', 6.4], ['#1aff8f', 4.9], ['#2f6bff', 3.7], ['#8b45ff', 2.7], ['#f4607a', 1.85], ['#f4f4f0', 1.15]];
+  function buildPulse() {
+    $('loading').classList.remove('done');
+    $('pulse').innerHTML = '<i style="background:#ddff3a"></i><i style="background:#1aff8f"></i>' +
+      LAYERS.map(([c, sc], i) => '<svg viewBox="0 0 351 432.318" fill="' + c + '" style="--s:' + sc + ';--i:' + i + '">' + MARK + '</svg>').join('');
+    $('log').innerHTML = '';
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function typeLine(text, charMs) {
+    const el = document.createElement('div'); $('log').appendChild(el);
+    while ($('log').children.length > 4) $('log').firstChild.remove();
+    for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await sleep(charMs); }
+  }
+  // Types out what is being collated. Lines after the first carry real numbers,
+  // so they wait for the data; the whole sequence lasts at least MIN_LOAD_MS.
+  async function runLoader(dataPromise) {
+    buildPulse(); show('loading');
+    const fast = MIN_LOAD_MS < 1000, charMs = fast ? 1 : 26, hold = fast ? 20 : 430, t0 = Date.now();
+    let data = null, err = null; dataPromise.then((d) => (data = d), (e) => (err = e));
+    await typeLine('Finding your wallet', charMs); await sleep(hold);
+    await typeLine('Reading your fills', charMs);
+    let waited = 0;
+    while (!data && !err) { await sleep(150); waited += 150; if (waited === 6000) await typeLine('Busy wallet. Still reading', charMs); }
+    if (err) throw err;
+    const n = D.compactNum, lines = [
+      n(data.headline.fills) + ' fills found',
+      'Replaying ' + n(data.headline.trades) + (data.headline.trades === 1 ? ' trade' : ' trades'),
+      'Ranking ' + data.marketCount + (data.marketCount === 1 ? ' market' : ' markets'),
+      data.liquidations ? 'Counting ' + data.liquidations + (data.liquidations === 1 ? ' liquidation' : ' liquidations') : 'No liquidations. Nice',
+      'Clocking ' + data.daysActive + ' days active',
+      'Naming your archetype',
+    ];
+    for (const line of lines) { await sleep(hold); await typeLine(line, charMs); }
+    const left = MIN_LOAD_MS - (Date.now() - t0); if (left > 0) await sleep(left);
+    $('loading').classList.add('done'); await sleep(fast ? 60 : 750);
+    return data;
+  }
+
+  // --------------------------------------------------------------- story ---
+  const HOURS = (h) => (h === 0 ? '12am' : h < 12 ? h + 'am' : h === 12 ? '12pm' : (h - 12) + 'pm');
+  const DOW = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+  const dateStr = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  // Each slide: a gradient field, a halftone layer drawn from a shape tied to
+  // the stat, and type sized to fill the width.
+  // Dark field, glowing colour bands, halftone dissolve, grain. Each slide gets
+  // a band shape tied to its stat and a ramp from the Hyperliquid and Outcome
+  // palettes: base -> fringe -> body -> core.
+  const THEME = {
+    volume:  { field: 'waves',   base: '#0b1714', ramp: ['#0c4a3a', '#1aff8f', '#e9fff6'], ink: '#96f5dc' },
+    markets: { field: 'arcs',    base: '#15130d', ramp: ['#8b45ff', '#ddff3a', '#fdffe6'], ink: '#ddff3a' },
+    best:    { field: 'rise',    base: '#0a1510', ramp: ['#2f6bff', '#1aff8f', '#f1fff4'], ink: '#1aff8f' },
+    worst:   { field: 'topo',    base: '#170d10', ramp: ['#8b45ff', '#f4607a', '#ffe7dc'], ink: '#ff8d9f' },
+    clock:   { field: 'rings',   base: '#0e0d1c', ramp: ['#8b45ff', '#2f6bff', '#e3ebff'], ink: '#a9c1ff' },
+    type:    { field: 'iris',    base: '#121214', ramp: ['#8b45ff', '#2f6bff', '#96f5dc', '#ddff3a', '#f4607a'], ink: '#f4f4f0' },
+    calls:   { field: 'marks',   base: '#0b1714', ramp: ['#2f6bff', '#96f5dc', '#f4fffb'], ink: '#96f5dc' },
+    nocalls: { field: 'marks',   base: '#141416', ramp: ['#4a4a50', '#a2a2a8', '#f4f4f0'], ink: '#f4f4f0' },
+  };
+  // A slide is data, so the screen and the downloadable images are built from
+  // the same content: { t: theme, k: label, big: headline, wrap: one word per
+  // line, list: ranked rows, clock: 24 bars, p: paragraphs }. In paragraphs,
+  // [[double brackets]] mark the highlighted figures.
+  function buildSlides(w) {
+    const h = w.headline, s = [], B = (x) => '[[' + x + ']]';
+    const brief = (t) => (String(t).length > 28 ? String(t).slice(0, 27).trim() + '...' : String(t)); // outcome market titles run long
+    s.push({ t: 'volume', name: 'volume', k: 'You traded', big: D.compactUsd(h.volume) + (w.partial ? '+' : ''), p: [
+      B(D.compactNum(h.fills)) + ' fills across ' + B(w.daysActive) + ' days.',
+      w.percentile && w.percentile.top <= 25 ? 'Top ' + B(w.percentile.top + '%') + ' by volume, at a conservative estimate.' : null] });
+    if (w.markets.length) s.push({ t: 'markets', name: 'markets', k: 'Your top markets', list: w.markets.map((m) => [m.label, D.compactUsd(m.volume)]), p: [
+      w.topShare >= 60 ? B(w.topShare + '%') + ' of your volume was ' + w.markets[0].label + '. Loyal.' : 'Spread across ' + B(w.marketCount) + ' markets.'] });
+    if (w.bestTrade) s.push({ t: 'best', name: 'best-trade', k: 'Best trade', big: D.signedUsd(w.bestTrade.pnl), p: [
+      B(brief(w.bestTrade.label)) + ' ' + (w.bestTrade.long ? 'long' : 'short') + ', closed ' + dateStr(w.bestTrade.closedAt) + '.',
+      w.streak >= 3 ? 'Longest win streak: ' + B(w.streak) + ' in a row.' : null] });
+    if (w.worstTrade || w.nemesis) s.push({ t: 'worst', name: 'nemesis', k: 'We need to talk about', big: w.nemesis ? w.nemesis.label : brief(w.worstTrade.label), p: [
+      w.nemesis ? 'Your nemesis. It took ' + B(D.compactUsd(Math.abs(w.nemesis.pnl))) + ' off you this year.' : null,
+      w.worstTrade ? 'Worst single trade: ' + B(D.signedUsd(w.worstTrade.pnl)) + ' on ' + brief(w.worstTrade.label) + '.' : null,
+      w.liquidations ? 'Liquidated ' + B(w.liquidations) + ' time' + (w.liquidations === 1 ? '' : 's') + '. Still here.' : null] });
+    s.push({ t: 'clock', name: 'clock', k: 'Your busiest hour', big: HOURS(w.clock.peakHour), clock: { hours: w.clock.hours, peak: w.clock.peakHour }, p: [
+      B(w.clock.nightPct + '%') + ' of your fills landed between midnight and 5am. Busiest day: ' + B(DOW[w.clock.busiestDow]) + '.'] });
+    s.push({ t: 'type', name: 'archetype', k: 'You are', big: w.archetype.name, wrap: true, p: [B(w.archetype.line), w.roast] });
+    // The Outcome slide closes on one of three brand lines, fixed per wallet so
+    // a wrap always reads the same. "\n" sets the line break in the headline.
+    const LINES = [['Outcomes are\nincome.', 'Outcomes are income.'], ['Turn outcomes\nto income.', 'Turn outcomes to income.'], ['Outcome/\nIncome.', 'Outcome/Income.']];
+    const line = LINES[[...w.wallets.join('')].reduce((a, c) => a + c.charCodeAt(0), 0) % LINES.length];
+    const o = w.outcomes;
+    s.push(o.traded
+      ? { t: 'calls', name: 'outcomes', k: 'You also called it', big: o.hitRate == null ? D.compactNum(o.markets) + ' markets' : o.hitRate + '% right', p: [
+        (o.resolved ? B(D.compactNum(o.resolved)) + ' calls on outcome markets.' : B(o.markets) + ' outcome markets traded.') + ' ' + B(D.compactUsd(o.volume)) + ' traded.',
+        o.bestCall && o.bestCall.pnl > 0 ? 'Best call: ' + B(D.signedUsd(o.bestCall.pnl)) + ', a ' + o.bestCall.pct + '% return.' : null,
+        B(line[1])] }
+      : { t: 'nocalls', name: 'outcomes', k: 'Zero calls this year', big: line[0], p: ['You had opinions all year. None of them on the record.', 'Next year: ' + B('Outcome.xyz')] });
+    s.forEach((x) => { x.p = (x.p || []).filter(Boolean); });
+    return s;
+  }
+  const rich = (t) => esc(t).replace(/\[\[(.*?)\]\]/g, '<b>$1</b>');
+  function slideHtml(x) {
+    let html = '<div class="k">' + esc(x.k) + '</div>';
+    if (x.big) html += '<div class="big ' + (x.wrap ? 'wrap' : x.big.indexOf('\n') > 0 ? 'lines' : '') + '" data-fit>' + esc(x.big) + '</div>';
+    if (x.list) html += '<ol class="mk">' + x.list.map((r, i) => '<li><em>' + (i + 1) + '</em>' + esc(r[0]) + '<span>' + esc(r[1]) + '</span></li>').join('') + '</ol>';
+    if (x.clock) { const mx = Math.max.apply(null, x.clock.hours) || 1; html += '<div class="clock">' + x.clock.hours.map((n, i) => '<i class="' + (i === x.clock.peak ? 'pk' : '') + '" style="height:' + Math.max(2, (n / mx) * 100) + '%"></i>').join('') + '</div>'; }
+    return html + x.p.map((t) => '<p class="p">' + rich(t) + '</p>').join('');
+  }
+
+  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // Each field returns [s, m]: s drives the bands (one band per unit), m masks
+  // where they glow. x and y run 0..1; a is height over width, for round shapes.
+  const FIELDS = {
+    waves: (x, y) => [y * 7 + 0.42 * Math.sin(x * 6.2 + 0.8) + 0.16 * Math.sin(x * 13.5), sm(0.03, 0.14, y) * (1 - sm(0.42, 0.6, y))],
+    arcs: (x, y, a) => { const dx = x - 1.08, dy = (y + 0.04) * a, d = Math.hypot(dx, dy); return [d * 6.5 + 0.95493 * Math.atan2(dy, -dx), sm(0.12, 0.3, d) * (1 - sm(0.72, 1.02, d))]; },
+    rise: (x, y, a) => { const d = Math.hypot(x + 0.42, (y - 0.3) * a); return [d * 8.5, sm(0.5, 0.66, d) * (1 - sm(1.12, 1.4, d)) * (1 - sm(0.46, 0.62, y))]; },
+    topo: (x, y) => [1.7 * (Math.sin(x * 5.2 + 1.4 * Math.sin(y * 4.1 + 1)) + Math.sin(y * 6.3 + 1.7 * Math.sin(x * 3.4))) + y * 1.5, 1 - sm(0.4, 0.6, y)],
+    rings: (x, y, a) => { const d = Math.hypot(x - 0.5, (y - 0.27) * a); return [d * 10.5, 1 - sm(0.3, 0.48, d)]; },
+    iris: (x, y, a) => { const dx = x - 0.5, dy = (y - 0.26) * a, d = Math.hypot(dx, dy); return [d * 3.2 + 0.31831 * Math.atan2(dy, dx) + 0.35 * Math.sin(x * 7 + y * 5), 1 - sm(0.36, 0.6, d)]; },
+    horizon: (x, y) => [y * 5.2 + 0.07 * Math.sin(x * 4.6), 1 - sm(0.3, 0.56, y)],
+    // Outcome marks scattered loosely; the bands echo outward from each one.
+    // Third value overrides the band brightness: solid inside the mark, two echo rings outside.
+    marks: (x, y) => { const v = markAt(x, y), g = (c, w) => Math.exp(-Math.pow((v - c) / w, 2)); return [0, sm(0, 0.1, v), Math.max(0.5 * sm(0.42, 0.62, v) * (0.8 + 0.2 * Math.sin(y * 9 + x * 4)), g(0.5, 0.075), 0.6 * g(0.2, 0.05), 0.32 * g(0.07, 0.03))]; },
+  };
+  // A soft height map of the Outcome mark, placed a few times at different
+  // sizes and tilts, then blurred. Built once per aspect ratio.
+  const MARK_SPOTS = [[0.3, 0.19, 0.7, -8], [0.84, 0.43, 0.56, 9], [0.14, 0.6, 0.44, 6]];
+  let markMap = null;
+  function buildMarkMap(a) {
+    const W = 150, H = Math.round(W * a), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#fff';
+    const path = new Path2D(MARK.replace(/<path d="|"\/>/g, ' ').trim());
+    for (const [cx, cy, size, rot] of MARK_SPOTS) {
+      const k = (size * W) / 432;
+      g.save(); g.translate(cx * W, cy * H); g.rotate(rot * Math.PI / 180); g.scale(k, k); g.translate(-175, -216); g.fill(path); g.restore();
+    }
+    const src = g.getImageData(0, 0, W, H).data; let m = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) m[i] = src[i * 4 + 3] / 255;
+    for (let pass = 0; pass < 2; pass++) { // box blur, both axes: turns the shape into a smooth hill
+      const t = new Float32Array(W * H), R = 3;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sum = 0, n = 0; for (let d = -R; d <= R; d++) { const xx = x + d; if (xx >= 0 && xx < W) { sum += m[y * W + xx]; n++; } } t[y * W + x] = sum / n; }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sum = 0, n = 0; for (let d = -R; d <= R; d++) { const yy = y + d; if (yy >= 0 && yy < H) { sum += t[yy * W + x]; n++; } } m[y * W + x] = sum / n; }
+    }
+    markMap = { W, H, a, m };
+  }
+  function markAt(x, y) {
+    const { W, H, m } = markMap, fx = Math.max(0, Math.min(W - 1.001, x * W)), fy = Math.max(0, Math.min(H - 1.001, y * H));
+    const x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0, i = y0 * W + x0;
+    return (m[i] * (1 - tx) + m[i + 1] * tx) * (1 - ty) + (m[i + W] * (1 - tx) + m[i + W + 1] * tx) * ty;
+  }
+  const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  function rampAt(stops, v) { // stops: rgb arrays, evenly spaced over 0..1
+    const n = stops.length - 1, f = Math.max(0, Math.min(0.9999, v)) * n, i = Math.floor(f);
+    return mix(stops[i], stops[i + 1], f - i);
+  }
+  // Glow layer: bands rendered small and scaled up, which gives the soft blur.
+  function glow(canvas, theme, cut, size) {
+    const r = size || canvas.getBoundingClientRect(); if (!r.width) return;
+    const W = 150, H = Math.round(W * r.height / r.width), a = r.height / r.width;
+    canvas.width = W; canvas.height = H;
+    const g = canvas.getContext('2d'), img = g.createImageData(W, H), px = img.data;
+    const base = hex(theme.base), f = FIELDS[theme.field], iris = theme.field === 'iris';
+    const stops = iris ? theme.ramp.map(hex) : [base].concat(theme.ramp.map(hex));
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const r3 = f(i / W, j / H, a), s = r3[0], fade = 1 - sm(cut - 0.13, cut - 0.02, j / H), m = (r3[2] != null ? 1 : r3[1]) * fade; let c;
+      if (iris) { const hue = rampAt(stops.concat([stops[0]]), s - Math.floor(s)); c = mix(base, hue, m * (0.72 + 0.28 * Math.cos(s * 12.566))); }
+      else c = rampAt(stops, (r3[2] != null ? r3[2] : Math.pow(0.5 + 0.5 * Math.cos(s * 6.2832), 1.5)) * m);
+      const k = (j * W + i) * 4; px[k] = c[0]; px[k + 1] = c[1]; px[k + 2] = c[2]; px[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }
+  // Halftone layer: base-coloured dots that grow where the glow fades, so the
+  // bands break up into print dots before they reach the type.
+  function halftone(canvas, theme, cut, size) {
+    const r = size || canvas.getBoundingClientRect(); if (!r.width) return;
+    const dpr = size ? 1 : Math.min(2, window.devicePixelRatio || 1), a = r.height / r.width;
+    canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    const g = canvas.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = theme.base;
+    const step = Math.max(8, r.width / 48), f = FIELDS[theme.field], c = Math.SQRT1_2;
+    const span = Math.ceil((r.width + r.height) / step) + 2;
+    for (let i = -span; i < span; i++) for (let j = -span; j < span; j++) {
+      const x = (i - j) * step * c + r.width / 2, y = (i + j) * step * c + r.height / 2;
+      if (x < -step || y < -step || x > r.width + step || y > r.height + step) continue;
+      const m = f(x / r.width, y / r.height, a)[1] * (1 - sm(cut - 0.13, cut - 0.02, y / r.height));
+      if (m > 0.985) continue;
+      g.beginPath(); g.arc(x, y, Math.min(1, (1 - m) * 1.25) * step * 0.74, 0, 6.2832); g.fill();
+    }
+  }
+  let grainUrl = null;
+  function grain() {
+    if (grainUrl) return grainUrl;
+    const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), d = g.createImageData(160, 160);
+    for (let i = 0; i < d.data.length; i += 4) { const v = 255 * Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0); return (grainUrl = c.toDataURL());
+  }
+  // Size each headline so it fills the slide width, capped so it never eats the screen.
+  function fitText(slideEl) {
+    slideEl.querySelectorAll('[data-fit]').forEach((el) => {
+      const max = el.parentElement.clientWidth;
+      const wrap = el.classList.contains('wrap'), lines = el.classList.contains('lines');
+      const cap = window.innerHeight * (wrap || lines ? 0.22 : 0.34);
+      // Measure the widest line at 100px, then scale. "wrap" titles go one word
+      // per line; "lines" titles break where the copy says.
+      const parts = wrap ? el.textContent.split(/\s+/) : el.textContent.split('\n');
+      let w = 1;
+      for (const text of parts) {
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;font-size:100px';
+        probe.textContent = text; el.appendChild(probe); w = Math.max(w, probe.offsetWidth); probe.remove();
+      }
+      el.style.fontSize = Math.min(cap, (100 * max) / w * 0.985) + 'px';
+    });
+  }
+  function renderStory() {
+    const s = (slidesData = buildSlides(wrap));
+    $('bars').innerHTML = s.map(() => '<i></i>').join('');
+    $('slides').innerHTML = s.map((x) => { const t = THEME[x.t];
+      return '<div class="slide" data-t="' + x.t + '" style="--bgc:' + t.base + ';--ink2:' + t.ink + ';--chip:' + t.base + '"><canvas class="glow"></canvas><canvas class="dots"></canvas><div class="grain" style="background-image:url(' + grain() + ')"></div><div class="in">' + slideHtml(x) + '</div></div>'; }).join('');
+    slide = 0; show('story'); paint();
+  }
+  function paint() {
+    [...$('slides').children].forEach((el, i) => {
+      el.classList.toggle('on', i === slide);
+      if (i !== slide) return;
+      const t = THEME[el.dataset.t];
+      const box = el.getBoundingClientRect();
+      if (t.field === 'marks' && (!markMap || Math.abs(markMap.a - box.height / box.width) > 0.01)) buildMarkMap(box.height / box.width);
+      fitText(el);
+      // Keep the glow clear of the type: fade it out just above where the text starts.
+      const cut = el.querySelector('.in').getBoundingClientRect().top / el.getBoundingClientRect().height;
+      glow(el.querySelector('.glow'), t, cut); halftone(el.querySelector('.dots'), t, cut);
+    });
+    [...$('bars').children].forEach((el, i) => el.classList.toggle('done', i <= slide));
+  }
+  window.addEventListener('resize', () => { if ($('story').classList.contains('on')) paint(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('story').classList.contains('on')) paint(); });
+  $('story').onclick = (e) => {
+    const back = e.clientX < window.innerWidth * 0.25;
+    if (back && slide > 0) slide--; else if (!back) slide++;
+    if (slide >= $('slides').children.length) return renderCard();
+    paint();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (!$('story').classList.contains('on')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') $('story').onclick({ clientX: window.innerWidth });
+    if (e.key === 'ArrowLeft') $('story').onclick({ clientX: 0 });
+  });
+
+  // ------------------------------------------------- slides as images ---
+  // Every slide drawn to a 1080x1350 canvas (4:5, the tallest X shows uncropped)
+  // from the same data and the same glow and halftone code as the screen.
+  const EW = 1080, EH = 1350, PAD = 60;
+  function layoutPara(g, text, maxW, size) {
+    // -> lines of [{ text, bold, w }]. Highlighted runs keep their words together where they fit.
+    const words = [];
+    text.split(/(\[\[.*?\]\])/).forEach((seg) => {
+      const bold = seg.startsWith('[['), raw = bold ? seg.slice(2, -2) : seg, glue = !bold && raw && !/^\s/.test(raw); // punctuation right after a highlight hugs it
+      raw.split(/\s+/).filter(Boolean).forEach((wd, i) => words.push({ text: wd, bold, glue: glue && i === 0 && words.length > 0 }));
+    });
+    const lines = [[]]; let x = 0; const space = size * 0.27, pad = size * 0.2;
+    words.forEach((wd, i) => {
+      g.font = (wd.bold ? '900 ' : '700 ') + size + 'px Inter, sans-serif'; wd.tw = g.measureText(wd.text).width;
+      // a highlighted run carries its chip padding on its first and last word
+      wd.lead = wd.bold && !(words[i - 1] && words[i - 1].bold) ? pad : 0; wd.trail = wd.bold && !(words[i + 1] && words[i + 1].bold) ? pad : 0;
+      wd.w = wd.tw + wd.lead + wd.trail;
+    });
+    for (const wd of words) {
+      const gap = x && !wd.glue ? space : 0;
+      if (x && !wd.glue && x + gap + wd.w > maxW) { lines.push([]); x = 0; }
+      lines[lines.length - 1].push(wd); x += (x && !wd.glue ? space : 0) + wd.w;
+    }
+    return lines;
+  }
+  function drawPara(g, lines, x0, y, size, theme) {
+    const space = size * 0.27, lh = size * 1.3, pad = size * 0.2;
+    for (const line of lines) {
+      let x = x0, i = 0;
+      while (i < line.length) {
+        if (line[i].bold) { // one chip behind each run of highlighted words
+          let j = i, w = 0; while (j < line.length && line[j].bold) { w += line[j].tw + (j > i ? space : 0); j++; }
+          g.fillStyle = theme.ink; g.beginPath(); g.roundRect(x, y + size * 0.1, w + pad * 2, size * 1.06, size * 0.2); g.fill();
+          g.fillStyle = theme.base; x += pad;
+          for (let k = i; k < j; k++) { g.font = '900 ' + size + 'px Inter, sans-serif'; g.fillText(line[k].text, x, y + size * 0.93); x += line[k].tw + space; }
+          x += pad;
+          i = j;
+        } else { if (line[i].glue && i > 0) x -= space; g.fillStyle = '#f4f4f0'; g.font = '700 ' + size + 'px Inter, sans-serif'; g.fillText(line[i].text, x, y + size * 0.93); x += line[i].tw + space; i++; }
+      }
+      y += lh;
+    }
+    return y;
+  }
+  function drawSlide(x) {
+    const t = THEME[x.t], c = document.createElement('canvas'); c.width = EW; c.height = EH;
+    const g = c.getContext('2d'), innerW = EW - PAD * 2, size = { width: EW, height: EH };
+    const kS = 66, pS = 50, footer = 150;
+    // measure first: the block sits on the footer and the glow stops above it
+    let bigS = 0, bigLines = [];
+    if (x.big) {
+      const text = x.big.toUpperCase(); bigLines = x.wrap ? text.split(/\s+/) : text.split('\n');
+      g.font = '100px PPN, Impact, sans-serif';
+      const widest = Math.max.apply(null, bigLines.map((l) => g.measureText(l).width));
+      bigS = Math.min(EH * (bigLines.length > 1 ? 0.25 : 0.46), (100 * innerW) / widest * 0.985);
+    }
+    const listS = x.list ? Math.min(150, 620 / x.list.length) : 0;
+    const paras = x.p.map((p) => layoutPara(g, p, innerW, pS));
+    const hParas = paras.reduce((a, l) => a + l.length * pS * 1.3 + 16, 0);
+    const total = kS * 1.1 + 26 + (x.big ? bigLines.length * bigS * 0.86 + 30 : 0) + (x.list ? x.list.length * listS * 0.9 + 30 : 0) + (x.clock ? 210 : 0) + hParas;
+    let y = EH - footer - total;
+    const cut = y / EH;
+    // background
+    g.fillStyle = t.base; g.fillRect(0, 0, EW, EH);
+    if (t.field === 'marks') buildMarkMap(EH / EW);
+    const low = document.createElement('canvas'); glow(low, t, cut, size);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(low, 0, 0, EW, EH);
+    const dots = document.createElement('canvas'); halftone(dots, t, cut, size); g.drawImage(dots, 0, 0);
+    if (t.field === 'marks') markMap = null; // the screen rebuilds its own
+    const tile = document.createElement('canvas'); tile.width = tile.height = 256;
+    { const tg = tile.getContext('2d'), d = tg.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 255 * Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } tg.putImageData(d, 0, 0); }
+    g.save(); g.globalAlpha = 0.16; g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, EW, EH); g.restore();
+    // content
+    g.textBaseline = 'alphabetic'; g.fillStyle = t.ink;
+    g.font = '900 ' + kS + 'px Inter, sans-serif'; g.fillText(x.k, PAD, y + kS); y += kS * 1.1 + 26;
+    if (x.big) { g.font = bigS + 'px PPN, Impact, sans-serif'; for (const l of bigLines) { g.fillText(l, PAD - 6, y + bigS * 0.8); y += bigS * 0.86; } y += 30; }
+    if (x.list) {
+      x.list.forEach((r, i) => {
+        g.fillStyle = t.ink; g.globalAlpha = 0.55; g.font = '900 44px Inter, sans-serif'; g.fillText(String(i + 1), PAD, y + listS * 0.74); g.globalAlpha = 1;
+        g.font = listS + 'px PPN, Impact, sans-serif'; g.fillText(r[0].toUpperCase(), PAD + 62, y + listS * 0.78);
+        g.font = '800 40px Inter, sans-serif'; g.textAlign = 'right'; g.fillText(r[1], EW - PAD, y + listS * 0.74); g.textAlign = 'left';
+        y += listS * 0.9;
+      }); y += 30;
+    }
+    if (x.clock) {
+      const mx = Math.max.apply(null, x.clock.hours) || 1, bw = (innerW - 23 * 8) / 24;
+      x.clock.hours.forEach((n, i) => { const bh = Math.max(8, (n / mx) * 170); g.globalAlpha = i === x.clock.peak ? 1 : 0.3; g.fillStyle = t.ink; g.fillRect(PAD + i * (bw + 8), y + 170 - bh, bw, bh); });
+      g.globalAlpha = 1; y += 210;
+    }
+    for (const lines of paras) y = drawPara(g, lines, PAD, y, pS, t) + 16;
+    // footer: the Outcome mark, the title, the wallet pseudonym
+    const fy = EH - 104, R = 32;
+    g.fillStyle = t.ink; g.beginPath(); g.arc(PAD + R, fy + R, R, 0, 6.2832); g.fill();
+    g.save(); g.translate(PAD + R, fy + R); const k = (R * 2 * 0.56) / 432.318; g.scale(k, k); g.translate(-175.5, -216.16); g.fillStyle = t.base;
+    g.fill(new Path2D(MARK.replace(/<path d="|"\/>/g, ' ').trim())); g.restore();
+    g.fillStyle = '#f4f4f0'; g.globalAlpha = 0.75; g.font = '700 30px Inter, sans-serif'; g.fillText('Hyperliquid Wrapped ' + wrap.year, PAD + R * 2 + 20, fy + R + 11);
+    g.textAlign = 'right'; g.fillText(wrap.label, EW - PAD, fy + R + 11); g.textAlign = 'left'; g.globalAlpha = 1;
+    return c;
+  }
+  const toBlob = (canvas) => new Promise((r) => canvas.toBlob(r, 'image/png'));
+  // Minimal zip (stored, no compression: PNGs are already compressed).
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) { // [{ name, data: Uint8Array }]
+    const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), crc = crc32(f.data), head = new DataView(new ArrayBuffer(30));
+      head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint32(14, crc, true); head.setUint32(18, f.data.length, true); head.setUint32(22, f.data.length, true); head.setUint16(26, name.length, true);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint32(16, crc, true); cen.setUint32(20, f.data.length, true); cen.setUint32(24, f.data.length, true); cen.setUint16(28, name.length, true); cen.setUint32(42, offset, true);
+      parts.push(head, name, f.data); central.push(cen, name); offset += 30 + name.length + f.data.length;
+    }
+    const size = central.reduce((a, b) => a + b.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end]), { type: 'application/zip' });
+  }
+  // The carousel: the share card first (it is what shows in the feed), then every slide.
+  async function buildCarousel(onProgress) {
+    await Promise.all(['900 66px Inter', '700 50px Inter', '800 40px Inter', '100px PPN'].map((f) => document.fonts.load(f)));
+    const out = [];
+    const card = await fetch(cardUrl('feed')); if (!card.ok) throw new Error('card');
+    out.push({ name: '01-card.png', blob: await card.blob() });
+    for (let i = 0; i < slidesData.length; i++) {
+      onProgress(i + 1, slidesData.length);
+      out.push({ name: String(i + 2).padStart(2, '0') + '-' + slidesData[i].name + '.png', blob: await toBlob(drawSlide(slidesData[i])) });
+      await sleep(0); // let the button repaint
+    }
+    return out;
+  }
+  async function saveCarousel() {
+    const btn = $('dl-all'), label = btn.textContent; btn.disabled = true;
+    try {
+      const imgs = await buildCarousel((i, n) => { btn.textContent = 'Building ' + i + ' of ' + n; });
+      const files = imgs.map((f) => new File([f.blob], f.name, { type: 'image/png' }));
+      const touch = window.matchMedia('(pointer:coarse)').matches;
+      if (touch && navigator.canShare && navigator.canShare({ files })) { // phones: straight to Photos or X
+        await navigator.share({ files }).catch(() => {});
+      } else {
+        const z = zip(await Promise.all(imgs.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) }))));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(z); a.download = 'hyperliquid-wrapped-carousel.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
+      btn.textContent = 'Saved ' + imgs.length + ' images';
+    } catch (e) { btn.textContent = 'Could not build the images'; }
+    setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2200);
+  }
+  window.__wrapped = { drawSlide, buildCarousel, slides: () => slidesData }; // for tests and the console
+
+  // ---------------------------------------------------------------- card ---
+  function cardUrl(fmt) {
+    return '/api/wrapped-card?w=' + wrap.wallets.join(',') + '&fmt=' + fmt + '&tz=' + tz + ($('hide').checked ? '&hide=1' : '');
+  }
+  const shareUrl = () => location.origin + '/wrapped/s/' + wrap.wallets.join('_');
+  function renderCard() {
+    $('carderr').hidden = true;
+    // If the card image fails, ask the server why and say so, instead of a broken picture.
+    $('cardimg').onerror = async () => {
+      let why = '';
+      try { why = (await (await fetch(cardUrl('story'))).text()).slice(0, 300); } catch (e) { why = 'The card service did not respond.'; }
+      $('carderr').textContent = 'The card image could not be made. ' + why; $('carderr').hidden = false;
+    };
+    $('cardimg').src = cardUrl('story');
+    $('dl-story').href = cardUrl('story'); $('dl-story').download = 'hyperliquid-wrapped-story.png';
+    $('dl-feed').href = cardUrl('feed'); $('dl-feed').download = 'hyperliquid-wrapped.png';
+    const text = 'My 2026 on Hyperliquid: ' + wrap.archetype.name + '. ' + 'Get yours, wrapped by @outcomexyz';
+    $('xpost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(shareUrl());
+    $('partial').hidden = !wrap.partial;
+    show('card'); findSubaccounts();
+  }
+  $('hide').onchange = () => { if (wrap) renderCard(); };
+  $('dl-all').onclick = saveCarousel;
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(shareUrl()); $('copy').textContent = 'Copied'; setTimeout(() => ($('copy').textContent = 'Copy link'), 1500); } catch (e) { prompt('Copy this link', shareUrl()); } };
+  $('again').onclick = () => { history.replaceState(null, '', location.pathname); $('subs').hidden = true; show('home'); };
+  $('replay').onclick = renderStory;
+
+  // Offer to merge subaccounts when Hyperliquid lists any for a single wallet.
+  async function findSubaccounts() {
+    $('subs').hidden = true;
+    if (wrap.wallets.length !== 1) return;
+    try {
+      const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'subAccounts', user: wrap.wallets[0] }) });
+      const subs = ((await r.json()) || []).map((s) => String(s.subAccountUser || '').toLowerCase()).filter(D.isAddress).slice(0, MAX - 1);
+      if (!subs.length) return;
+      $('subs').innerHTML = 'Found ' + subs.length + ' subaccount' + (subs.length === 1 ? '' : 's') + ' on this wallet. <button class="link" id="mergesubs">Merge them into one wrap</button>';
+      $('subs').hidden = false;
+      $('mergesubs').onclick = () => run(wrap.wallets.concat(subs));
+    } catch (e) { /* optional */ }
+  }
+
+  // ----------------------------------------------------------------- run ---
+  async function fetchWrap(list) {
+    const r = await fetch(API + '?w=' + list.join(',') + '&tz=' + tz);
+    const j = await r.json().catch(() => ({ ok: false, error: 'bad_response' }));
+    if (!j.ok) throw new Error(j.error || 'failed');
+    return j;
+  }
+  const ERR = {
+    bad_address: 'That does not look like a wallet address. It should be 0x followed by 40 characters.',
+    too_many_wallets: 'Five wallets at most.', missing_wallet: 'Paste a wallet address first.',
+    upstream_rate_limited: 'Hyperliquid is rate limiting us. Try again in a minute.',
+  };
+  async function run(list) {
+    $('msg').textContent = '';
+    try {
+      wrap = await runLoader(fetchWrap(list));
+      history.replaceState(null, '', '?w=' + wrap.wallets.join(',') + (new URLSearchParams(location.search).has('fast') ? '&fast' : ''));
+      if (wrap.empty) { show('home'); $('msg').textContent = 'Nothing to wrap. This wallet barely traded on Hyperliquid in 2026.'; return; }
+      renderStory();
+    } catch (e) { show('home'); $('msg').textContent = ERR[e.message] || 'Could not build that wrap. Try again in a moment.'; }
+  }
+  function start() {
+    const list = wallets();
+    if (!list.length) return ($('msg').textContent = ERR.missing_wallet);
+    if (!list.every(D.isAddress)) return ($('msg').textContent = ERR.bad_address);
+    run(list);
+  }
+  $('go').onclick = start;
+
+  // Whale gallery, shown only when the curated list has entries.
+  fetch('/api/wrapped/whales').then((r) => r.json()).then((j) => {
+    if (!j.whales || !j.whales.length) return;
+    $('whalelist').innerHTML = j.whales.map((w, i) => '<button data-i="' + i + '">' + esc(w.label) + '</button>').join('');
+    $('whalelist').onclick = (e) => { const b = e.target.closest('button'); if (b) run([].concat(j.whales[b.dataset.i].address)); };
+    $('whales').hidden = false;
+  }).catch(() => {});
+
+  const preset = (new URLSearchParams(location.search).get('w') || '').split(/[,_]/).filter(D.isAddress).slice(0, MAX);
+  if (preset.length) { preset.forEach(addField); run(preset); } else addField('');
+})();
+</script>
+</body>
+</html>

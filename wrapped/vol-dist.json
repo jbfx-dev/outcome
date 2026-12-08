@@ -1,0 +1,60 @@
+{
+  "builtAt": "2026-12-08T07:30:10.968Z",
+  "source": "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard",
+  "basis": "all-time volume of ranked accounts (estimate)",
+  "accounts": 46072,
+  "bands": [
+    {
+      "top": 0.1,
+      "min": 22971746773
+    },
+    {
+      "top": 0.5,
+      "min": 3894259018
+    },
+    {
+      "top": 1,
+      "min": 2009774496
+    },
+    {
+      "top": 2,
+      "min": 1043969527
+    },
+    {
+      "top": 3,
+      "min": 707898089
+    },
+    {
+      "top": 5,
+      "min": 407248415
+    },
+    {
+      "top": 10,
+      "min": 186973382
+    },
+    {
+      "top": 15,
+      "min": 115154095
+    },
+    {
+      "top": 20,
+      "min": 81090883
+    },
+    {
+      "top": 25,
+      "min": 60787254
+    },
+    {
+      "top": 30,
+      "min": 47519276
+    },
+    {
+      "top": 40,
+      "min": 32063042
+    },
+    {
+      "top": 50,
+      "min": 23534998
+    }
+  ]
+}

@@ -6,3 +6,7 @@
 .AppleDouble
 .LSOverride
 Thumbs.db
+
+# Hyperliquid Wrapped: local output and bot state
+wrapped/out/
+wrapped/bot/state.json
