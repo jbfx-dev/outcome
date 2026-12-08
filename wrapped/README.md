@@ -23,7 +23,7 @@ Needs Node 20+ and Python 3 with `pillow` and `numpy` (already in `requirements.
 | `wrapped/derive.js` | Stats engine. Pure, shared by Node and the browser. Archetypes and the bot line bank live here |
 | `api/wrapped.js` + `api/_wrapped/` | Routes: `wrap`, `whales`, `share` |
 | `api/_wrapped/source.js` | Data adapter: Hyperliquid public API, or Hydromancer for fills when a key is set |
-| `api/wrapped-card.py` + `api/_kit_wrapped/render.py` | PNG card, 1080x1920 (`fmt=story`) and 1080x1350 (`fmt=feed`) |
+| `api/wrapped-card.py` + `api/_kit_wrapped/render.py` | JPEG card, 1080x1920 (`fmt=story`) and 1080x1350 (`fmt=feed`) |
 | `wrapped/bot/` | Reply bot. `core.js` rules (tested), `x.js` X adapter (untested), `bot.js` runner |
 | `wrapped/whales.json`, `wrapped/scripts/build-whales.js` | Curated whale list and pre-build for social |
 | `wrapped/scripts/build-dist.js` -> `wrapped/vol-dist.json` | Volume bands for "Top X%" |
@@ -32,7 +32,7 @@ Needs Node 20+ and Python 3 with `pillow` and `numpy` (already in `requirements.
 
 - `/wrapped/?w=0x..,0x..` the page. One to five wallets, merged.
 - `/api/wrapped/wrap?w=..&tz=<minutes east of UTC>[&hide=1]` JSON.
-- `/api/wrapped-card?w=..&fmt=story|feed[&hide=1]` PNG. Figures always come from the wrap route, never the query string.
+- `/api/wrapped-card?w=..&fmt=story|feed[&hide=1]` JPEG. Figures always come from the wrap route, never the query string.
 - `/wrapped/s/<w1>_<w2>` share link with per-wallet og tags, then forwards to the page.
 
 ## Environment

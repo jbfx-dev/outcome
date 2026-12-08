@@ -111,6 +111,10 @@
   ],
   "rewrites": [
     {
+      "source": "/wrapped-card/:slug.jpg",
+      "destination": "/api/wrapped-card?slug=:slug"
+    },
+    {
       "source": "/wrapped/s/:w",
       "destination": "/api/wrapped?_r=share&w=:w"
     },

@@ -152,7 +152,7 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
   const COLORS = ['#f4f4f0', '#f4607a', '#8b45ff', '#2f6bff', '#ddff3a', '#1aff8f'];
   const MARK = '<path d="M328.373 0L232.985 181.528H130.652L128.14 186.798L106.792 231.575H0L78.0242 83.4806H88.5718C144.657 83.4806 196.284 51.3822 225.378 0H328.373Z"/><path d="M351 200.059L273.128 348.609H262.594C206.313 348.609 154.729 380.585 125.575 432.318H22.5811L118.118 250.24H220.414L222.94 245.014L244.663 200.059H351Z"/>';
   const tz = -new Date().getTimezoneOffset();
-  let wrap = null, slide = 0, slidesData = [];
+  let wrap = null, slide = 0, slidesData = [], preloadFeed = null;
 
   function show(id) { document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === id)); window.scrollTo(0, 0); }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -205,6 +205,9 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
     let waited = 0;
     while (!data && !err) { await sleep(150); waited += 150; if (waited === 6000) await typeLine('Busy wallet. Still reading', charMs); }
     if (err) throw err;
+    // Start drawing the share card now, behind the loader, so it is ready by the last slide.
+    $('cardimg').onerror = null; $('cardimg').src = cardUrlFor(data.wallets, 'story');
+    preloadFeed = new Image(); preloadFeed.src = cardUrlFor(data.wallets, 'feed');
     const n = D.compactNum, lines = [
       n(data.headline.fills) + ' fills found',
       'Replaying ' + n(data.headline.trades) + (data.headline.trades === 1 ? ' trade' : ' trades'),
@@ -521,7 +524,7 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
     g.textAlign = 'right'; g.fillText(wrap.label, EW - PAD, fy + R + 11); g.textAlign = 'left'; g.globalAlpha = 1;
     return c;
   }
-  const toBlob = (canvas) => new Promise((r) => canvas.toBlob(r, 'image/png'));
+  const toBlob = (canvas) => new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.9)); // grain makes PNGs several MB each
   // Minimal zip (stored, no compression: PNGs are already compressed).
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -543,10 +546,10 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
     await Promise.all(['900 66px Inter', '700 50px Inter', '800 40px Inter', '100px PPN'].map((f) => document.fonts.load(f)));
     const out = [];
     const card = await fetch(cardUrl('feed')); if (!card.ok) throw new Error('card');
-    out.push({ name: '01-card.png', blob: await card.blob() });
+    out.push({ name: '01-card.jpg', blob: await card.blob() });
     for (let i = 0; i < slidesData.length; i++) {
       onProgress(i + 1, slidesData.length);
-      out.push({ name: String(i + 2).padStart(2, '0') + '-' + slidesData[i].name + '.png', blob: await toBlob(drawSlide(slidesData[i])) });
+      out.push({ name: String(i + 2).padStart(2, '0') + '-' + slidesData[i].name + '.jpg', blob: await toBlob(drawSlide(slidesData[i])) });
       await sleep(0); // let the button repaint
     }
     return out;
@@ -555,7 +558,7 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
     const btn = $('dl-all'), label = btn.textContent; btn.disabled = true;
     try {
       const imgs = await buildCarousel((i, n) => { btn.textContent = 'Building ' + i + ' of ' + n; });
-      const files = imgs.map((f) => new File([f.blob], f.name, { type: 'image/png' }));
+      const files = imgs.map((f) => new File([f.blob], f.name, { type: 'image/jpeg' }));
       const touch = window.matchMedia('(pointer:coarse)').matches;
       if (touch && navigator.canShare && navigator.canShare({ files })) { // phones: straight to Photos or X
         await navigator.share({ files }).catch(() => {});
@@ -570,9 +573,10 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
   window.__wrapped = { drawSlide, buildCarousel, slides: () => slidesData }; // for tests and the console
 
   // ---------------------------------------------------------------- card ---
-  function cardUrl(fmt) {
-    return '/api/wrapped-card?w=' + wrap.wallets.join(',') + '&fmt=' + fmt + '&tz=' + tz + ($('hide').checked ? '&hide=1' : '');
+  function cardUrlFor(wallets, fmt) {
+    return '/api/wrapped-card?w=' + wallets.join(',') + '&fmt=' + fmt + '&tz=' + tz + ($('hide').checked ? '&hide=1' : '');
   }
+  const cardUrl = (fmt) => cardUrlFor(wrap.wallets, fmt);
   const shareUrl = () => location.origin + '/wrapped/s/' + wrap.wallets.join('_');
   function renderCard() {
     $('carderr').hidden = true;
@@ -582,9 +586,10 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
       try { why = (await (await fetch(cardUrl('story'))).text()).slice(0, 300); } catch (e) { why = 'The card service did not respond.'; }
       $('carderr').textContent = 'The card image could not be made. ' + why; $('carderr').hidden = false;
     };
-    $('cardimg').src = cardUrl('story');
-    $('dl-story').href = cardUrl('story'); $('dl-story').download = 'hyperliquid-wrapped-story.png';
-    $('dl-feed').href = cardUrl('feed'); $('dl-feed').download = 'hyperliquid-wrapped.png';
+    if ($('cardimg').getAttribute('src') !== cardUrl('story')) $('cardimg').src = cardUrl('story'); // usually already loaded behind the loader
+    else if ($('cardimg').complete && !$('cardimg').naturalWidth) $('cardimg').onerror(); // the early load failed: say why
+    $('dl-story').href = cardUrl('story'); $('dl-story').download = 'hyperliquid-wrapped-story.jpg';
+    $('dl-feed').href = cardUrl('feed'); $('dl-feed').download = 'hyperliquid-wrapped.jpg';
     const text = 'My 2026 on Hyperliquid: ' + wrap.archetype.name + '. ' + 'Get yours, wrapped by @outcomexyz';
     $('xpost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(shareUrl());
     $('partial').hidden = !wrap.partial;
@@ -612,7 +617,7 @@ ol.mk li span{margin-left:auto;font:800 clamp(15px,4.2vw,19px) Inter,sans-serif;
 
   // ----------------------------------------------------------------- run ---
   async function fetchWrap(list) {
-    const r = await fetch(API + '?w=' + list.join(',') + '&tz=' + tz);
+    const r = await fetch(API + '?w=' + list.map((a) => a.toLowerCase()).sort().join(',') + '&tz=' + tz);
     const j = await r.json().catch(() => ({ ok: false, error: 'bad_response' }));
     if (!j.ok) throw new Error(j.error || 'failed');
     return j;

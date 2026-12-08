@@ -13,7 +13,7 @@ module.exports = (req, res) => {
   const w = parsed.wallets.join(',');
   const label = parsed.wallets.length === 1 ? D.short(parsed.wallets[0]) : parsed.wallets.length + ' wallets';
   const page = `${base}/wrapped/?w=${w}`;
-  const img = `${base}/wrapped-card/${parsed.wallets.join('_')}.png?fmt=feed`;
+  const img = `${base}/wrapped-card/${parsed.wallets.join('_')}.jpg?fmt=feed`;
   const title = `${label}: Hyperliquid Wrapped 2026`;
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

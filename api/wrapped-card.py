@@ -1,7 +1,7 @@
-"""Render a Hyperliquid Wrapped share card as a PNG.
+"""Render a Hyperliquid Wrapped share card as a JPEG.
 
 GET /api/wrapped-card?w=0x..[,0x..][&fmt=story|feed][&hide=1][&tz=420]
-GET /wrapped-card/<w>.png  (rewrite, used for og:image)
+GET /wrapped-card/<w>.jpg  (rewrite, used for og:image; .png still routes here)
 
 Every figure comes from /api/wrapped/wrap, never from the query string, so the
 endpoint cannot be used to forge a card with made-up numbers.
@@ -45,10 +45,11 @@ class handler(BaseHTTPRequestHandler):
             return self._fail(400, "bad_address")
         fmt = "feed" if q.get("fmt") == "feed" else "story"
         hide = q.get("hide") == "1"
-        params = {"w": ",".join(wallets), "tz": q.get("tz", "0")}
-        if hide:
-            params["hide"] = "1"
-        url = base_url(self.headers) + "/api/wrapped/wrap?" + urllib.parse.urlencode(params)
+        # Same query string, character for character, as the page sends, so the
+        # CDN answers this from the copy it already cached for the page.
+        tz = q.get("tz", "0")
+        tz = tz if re.fullmatch(r"-?\d{1,4}", tz) else "0"
+        url = base_url(self.headers) + "/api/wrapped/wrap?w=" + ",".join(sorted(wallets)) + "&tz=" + tz + ("&hide=1" if hide else "")
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept": "application/json"}), timeout=50) as r:
                 wrap = json.loads(r.read().decode())
@@ -58,13 +59,14 @@ class handler(BaseHTTPRequestHandler):
             return self._fail(502, wrap.get("error") or "wrap_failed")
         card = dict(wrap["card"])
         card["seed"] = ",".join(wrap.get("wallets") or wallets)
-        out = os.path.join(tempfile.gettempdir(), f"wrapped-{os.getpid()}.png")
+        out = os.path.join(tempfile.gettempdir(), f"wrapped-{os.getpid()}.jpg")
         wrapped_render.render(card, out, fmt)
         with open(out, "rb") as f:
-            png = f.read()
+            img = f.read()
         self.send_response(200)
-        self.send_header("Content-Type", "image/png")
-        self.send_header("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400")
-        self.send_header("Content-Length", str(len(png)))
+        self.send_header("Content-Type", "image/jpeg")
+        # max-age lets the browser reuse the copy it loaded behind the loader.
+        self.send_header("Cache-Control", "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400")
+        self.send_header("Content-Length", str(len(img)))
         self.end_headers()
-        self.wfile.write(png)
+        self.wfile.write(img)
