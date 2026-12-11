@@ -617,7 +617,7 @@ body {
       <div class="legend-item"><div class="legend-swatch" style="background:#2F343D"></div>OTHER BUILDERS</div>
       <div class="legend-item"><div class="legend-line" style="background:#C4E84A"></div>OUTCOME SHARE %</div>
     </div>
-    <div class="card-source">stats.outcome.xyz · live</div>
+    <div class="card-source">snowflake fills · about 1h behind</div>
   </div>
 
   <!-- 5.4 PACING -->
@@ -659,7 +659,7 @@ body {
       <div class="legend-item" id="goalNote" style="color:rgba(255,255,255,0.45)"></div>
       <div class="legend-item" id="goalWow"></div>
     </div>
-    <div class="card-source">stats.outcome.xyz · live vs plan</div>
+    <div class="card-source">snowflake fills · vs plan</div>
   </div>
 
   <!-- TRADING · SNOWFLAKE -->
@@ -1177,7 +1177,7 @@ body {
     var yestSeries = daySeries(yest).s;
 
     $('pacingSource').textContent = todayRes.live
-      ? 'stats.outcome.xyz · live' : 'sheet · hourly snapshots';
+      ? 'snowflake fills · about 1h behind' : 'sheet · hourly snapshots';
 
     // Average across earlier complete days, up to seven.
     var priorDays = [];

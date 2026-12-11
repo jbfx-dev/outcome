@@ -183,7 +183,7 @@ and will never agree:
 
 | | Active Traders | Outcome Traders (API, hourly) |
 |---|---|---|
-| Source | PostHog `trade_placed` | stats.outcome.xyz builder API |
+| Source | PostHog `trade_placed` | Snowflake fills (builder volume) |
 | Counts | distinct PostHog persons | distinct wallet addresses on-chain |
 | Sees | the web app only | every trade carrying the builder code, including API and bots |
 | Shape | cumulative for the day | **that hour alone** |
@@ -290,8 +290,17 @@ Six cards in the TRADING · SNOWFLAKE section: interface vs API, volume by categ
 
 - Client: `dashboards/pd/trading.js`. Route: `GET /api/pd/trading?chart=interface|category|events|wallets&c=pd|v3` (`api/_pd/trading.js`), Snowflake client in `api/_lib/snowflake.js`.
 - Source: `MAINNET_PSA.HYDROMANCER` fills, outcomes and questions. Interface figures from PostHog `trade_placed` (`notionalUsd`, `walletAddress`).
-- Counting: trades only (buys and sells). Each fill side carries half the trade value, so totals count each trade once. stats.outcome.xyz counts both sides, so its figures are double.
+- Counting: trades only (buys and sells). Each fill side carries half the trade value, so totals count each trade once. The volume, market share and plan cards (`/api/pd/volume`, `/api/pd/hourly`) count both sides, as stats.outcome.xyz did, so their figures are double.
 - Wallet history starts at the first Outcome-code fill on 19 May. Launch days 29 to 30 Aug fold into the week of 31 Aug. Weekly charts stop at the last full week.
 - Cache: 10 minutes in the function, `s-maxage=900, stale-while-revalidate=3600` at the CDN. The page refreshes every 15 minutes.
 - Env (Vercel): `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PRIVATE_KEY` (PKCS8 PEM, `\n` escapes fine), `SNOWFLAKE_WAREHOUSE`, optional `SNOWFLAKE_ROLE` and `SNOWFLAKE_HOST`. Key-pair auth only, read-only user. Without them the route returns 503 `snowflake_not_configured` and the cards show "Snowflake not connected yet".
 - Tests: `node api/_pd/trading.test.js`.
+
+## Builder volume (Snowflake, replaced stats.outcome.xyz)
+
+stats.outcome.xyz was sunset in Dec 2026. `/api/pd/volume` and `/api/pd/hourly` now query Snowflake through `api/_lib/builder-volume.js` and return the same shapes as before, so the page code is unchanged.
+
+- Same convention as stats.outcome.xyz: buys and sells, full px*sz per fill row, so each trade counts from both sides. Plan targets and the tracker sheet still compare.
+- Builders: Outcome's code, `null` (fills with no builder, HL's own frontend) and everything else as other.
+- Fills land in Snowflake about an hour after the trade, so today's figure and the pacing curve trail real time by about an hour.
+- Cache: 5 minutes in the function, `s-maxage=300` at the CDN.

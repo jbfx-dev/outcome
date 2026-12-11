@@ -13,16 +13,17 @@ const T = route._test;
 
 let passed = 0;
 const failures = [];
-const pending = [];
+// Async tests run one after another: some swap SF.query for a stub.
+let chain = Promise.resolve();
 function test(name, fn) {
-  try {
-    const r = fn();
-    if (r && typeof r.then === 'function') {
-      pending.push(r.then(() => { passed++; }, (err) => { failures.push({ name, err }); }));
-    } else passed++;
-  } catch (err) {
-    failures.push({ name, err });
-  }
+  chain = chain.then(async () => {
+    try {
+      await fn();
+      passed++;
+    } catch (err) {
+      failures.push({ name, err });
+    }
+  });
 }
 
 const NOW = new Date('2026-12-10T09:00:00Z');
@@ -152,9 +153,41 @@ test('without Snowflake credentials the route answers 503 snowflake_not_configur
   }
 });
 
+
+// ---------------------------------------------------------- builder volume --
+
+test('builder volume returns the packed daily shape the page reads', async () => {
+  const BV = require('../_lib/builder-volume.js');
+  const keep = SF.query;
+  SF.query = async () => [['2026-11-13', '18070160', '800000', '19370160']];
+  try {
+    const D = require('../../dashboards/pd/pd.js');
+    const a = await BV.daily('2026-11-12', new Date('2026-11-14T03:00:00Z'));
+    assert.deepEqual(a.dates, ['2026-11-12', '2026-11-13', '2026-11-14']);
+    const d = D.volumeByDay(a)[1];
+    assert.equal(d.outcome, 18070160);
+    assert.equal(d.hlFrontend, 800000);
+    assert.equal(d.total, 19370160);
+    assert.equal(d.other, 500000);
+    await assert.rejects(() => BV.daily("2026-11-12' or 1=1"));
+  } finally { SF.query = keep; }
+});
+
+test('builder hourly fills every hour in the window, newest last', async () => {
+  const BV = require('../_lib/builder-volume.js');
+  const keep = SF.query;
+  SF.query = async () => [['2026-12-11T10:00:00Z', '5', '2', '9']];
+  try {
+    const h = await BV.hourly('hl', 48, new Date('2026-12-11T12:30:00Z'));
+    assert.equal(h.hours.length, 48);
+    assert.equal(h.endHour, '2026-12-11T12:00:00Z');
+    assert.equal(h.series.volume[h.hours.indexOf('2026-12-11T10:00:00Z')], 2);
+  } finally { SF.query = keep; }
+});
+
 // ------------------------------------------------------------------ report --
 
-Promise.all(pending).then(() => {
+chain.then(() => {
   failures.forEach((f) => console.error('FAIL ' + f.name + '\n  ' + (f.err && f.err.message)));
   console.log(passed + ' passed, ' + failures.length + ' failed');
   process.exit(failures.length ? 1 : 0);

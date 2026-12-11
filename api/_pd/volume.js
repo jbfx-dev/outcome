@@ -6,15 +6,16 @@
 // the volume-vs-plan card wants - the plan is a company number, not a campaign
 // one.
 //
-// Proxies stats.outcome.xyz builder volume and returns it collapsed to one row
-// per day. stats.outcome.xyz sends no CORS headers, so the browser cannot call
-// it directly.
+// Builder volume from Snowflake (api/_lib/builder-volume.js), collapsed to one
+// row per day. Replaced stats.outcome.xyz, which was sunset in Dec 2026; the
+// counting convention is unchanged, so plan targets still compare.
 //
 // Collapsing here rather than in the browser is deliberate: the raw packed
 // response is ~100 builders x N days, and the page only ever renders Outcome,
 // HL Frontend, the total and the remainder.
 
 const L = require('../_lib/pd.js');
+const BV = require('../_lib/builder-volume.js');
 const D = L.D;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,11 +28,7 @@ module.exports = async (req, res) => {
     const startDate = ISO.test(String(q.startDate || ''))
       ? q.startDate : D.CAMPAIGNS[campaign].start;
 
-    const url =
-      L.STATS + '/api/builder/volume-daily?startDate=' + encodeURIComponent(startDate) +
-      '&limitBuilders=100&format=packed';
-
-    const api = await L.cached('vol:' + startDate, 60000, () => L.fetchJSON(url));
+    const api = await L.cached('vol:' + startDate, 5 * 60000, () => BV.daily(startDate));
     let days = D.volumeByDay(api);
     let boundary = null;
     if (clip) {
@@ -52,7 +49,7 @@ module.exports = async (req, res) => {
         days,
         fetchedAt: new Date().toISOString(),
       },
-      's-maxage=60, stale-while-revalidate=120'
+      's-maxage=300, stale-while-revalidate=900'
     );
   } catch (err) {
     L.fail(res, err);
