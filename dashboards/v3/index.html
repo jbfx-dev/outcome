@@ -505,6 +505,32 @@ body {
   margin: 34px 0 14px;
 }
 
+/* ---------- TRADING (Snowflake) ---------- */
+.tr-svg text.tr-ax { font-size: 10px; font-weight: 500; fill: rgba(255,255,255,0.4); }
+.tr-two { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 22px; align-items: start; }
+.tr-share-head {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); margin: 16px 0 4px;
+}
+.tr-hb { display: grid; grid-template-columns: 96px minmax(0,1fr) 54px; gap: 10px; align-items: center; font-size: 12px; margin-top: 9px; color: rgba(255,255,255,0.7); }
+.tr-track { height: 10px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+.tr-track i { display: block; height: 100%; border-radius: 3px; }
+.tr-hb b { text-align: right; font-weight: 600; color: #F5F8FF; }
+.tr-drill { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.07); }
+.tr-drill-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.tr-drill-head b { display: block; font-size: 14px; font-weight: 600; color: #F5F8FF; }
+.tr-drill-head span { font-size: 11px; color: rgba(255,255,255,0.5); }
+.tr-ret { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px; }
+.tr-ret th {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(255,255,255,0.35); text-align: right; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.07); white-space: nowrap;
+}
+.tr-ret td { padding: 8px; text-align: right; color: rgba(255,255,255,0.75); border-bottom: 1px solid rgba(255,255,255,0.04); white-space: nowrap; }
+.tr-ret th:first-child, .tr-ret td:first-child { text-align: left; }
+.tr-ret tr.tr-camp td { background-color: rgba(69,232,92,0.04); }
+.tr-ret tr.tr-camp td:first-child { color: #45E85C; font-weight: 600; }
+@media (max-width: 760px) { .tr-two { grid-template-columns: 1fr; } }
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1280px) {
   .kpi-grid { grid-template-columns: repeat(3, 1fr); }
@@ -634,6 +660,107 @@ body {
       <div class="legend-item" id="goalWow"></div>
     </div>
     <div class="card-source">stats.outcome.xyz · live vs plan</div>
+  </div>
+
+  <!-- TRADING · SNOWFLAKE -->
+  <div class="section-title">TRADING · SNOWFLAKE</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="dot" style="background:#45E85C"></div>INTERFACE vs API</div>
+      <div class="metric-switcher" id="trIfaceSwitch">
+        <button class="metric-btn active" data-v="v">VOLUME</button>
+        <button class="metric-btn" data-v="t">TRADERS</button>
+      </div>
+    </div>
+    <div class="chart-container" id="trIfaceChart" style="height:280px"></div>
+    <div class="chart-legend" id="trIfaceLegend"></div>
+    <div class="card-source" id="trIfaceSource">snowflake fills + posthog trade_placed</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="dot" style="background:#3B82F6"></div>VOLUME BY CATEGORY</div>
+      <div class="metric-switcher" id="trCatSwitch">
+        <button class="metric-btn active" data-v="all">ALL HIP-4</button>
+        <button class="metric-btn" data-v="outcome">OUTCOME'S CODE</button>
+      </div>
+    </div>
+    <div class="tr-two">
+      <div>
+        <div class="chart-container" id="trCatChart" style="height:280px"></div>
+        <div class="chart-legend" id="trCatLegend"></div>
+      </div>
+      <div id="trCatShare"></div>
+    </div>
+    <div class="card-source" id="trCatSource">snowflake · fills + questions</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="dot" style="background:#1FCFA0"></div>VOLUME BY EVENT · ALL HIP-4</div>
+      <div class="card-meta">SHARE OF DAILY VOLUME</div>
+    </div>
+    <div class="chart-container" id="trEventChart" style="height:360px"></div>
+    <div class="chart-legend" id="trEventLegend"></div>
+    <div class="tr-drill" id="trEventDrill" hidden>
+      <div class="tr-drill-head">
+        <div><b id="trDrillTitle"></b><span id="trDrillSub"></span></div>
+        <button class="metric-btn" id="trDrillClose">CLOSE</button>
+      </div>
+      <div class="chart-container" id="trDrillChart" style="height:220px"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#45E85C"></div>DAILY VOLUME</div>
+        <div class="legend-item"><div class="legend-line" style="background:#F58220"></div>SHARE OF THE DAY, RIGHT AXIS</div>
+      </div>
+    </div>
+    <div class="card-source" id="trEventSource">snowflake · fills + questions</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="dot" style="background:#9B7CFF"></div>RETENTION BY WEEKLY COHORT</div>
+      <div class="card-meta">WALLETS WHOSE FIRST WEEK TRADED $100+</div>
+    </div>
+    <div class="table-scroll">
+      <table class="tr-ret">
+        <thead><tr><th>First week</th><th>Wallets</th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th><th>Week 5</th><th>Week 6</th></tr></thead>
+        <tbody id="trRetBody"></tbody>
+      </table>
+    </div>
+    <div class="card-source" id="trRetSource">snowflake · fills · outcome's code</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:#1FCFA0"></div>NEW AND RETURNING TRADERS</div>
+        <div class="card-meta">WEEKLY</div>
+      </div>
+      <div class="chart-container" id="trNewChart" style="height:260px"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#45E85C"></div>RETURNING, INCL. PRE-LAUNCH</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#1FCFA0"></div>NEW</div>
+      </div>
+      <div class="card-source" id="trNewSource">snowflake · fills · outcome's code</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:#3B82F6"></div>TRADERS BY SIZE</div>
+        <div class="metric-switcher" id="trSizeSwitch">
+          <button class="metric-btn active" data-v="w">WALLETS</button>
+          <button class="metric-btn" data-v="v">SHARE OF VOLUME</button>
+        </div>
+      </div>
+      <div class="chart-container" id="trSizeChart" style="height:260px"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#5A6272"></div>RETAIL &lt;$1K</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#1FCFA0"></div>EXPLORER $1K–25K</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#3B82F6"></div>POWER $25K–1M</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#45E85C"></div>SYSTEMATIC &gt;$1M</div>
+      </div>
+      <div class="card-source" id="trSizeSource">snowflake · fills · outcome's code · weekly volume per wallet</div>
+    </div>
   </div>
 
   <!-- 5.5 FUNNEL -->
@@ -2294,5 +2421,6 @@ body {
   else init();
 })();
 </script>
+<script src="/dashboards/pd/trading.js"></script>
 </body>
 </html>

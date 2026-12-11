@@ -6,7 +6,7 @@
     },
     "api/pd.js": {
       "includeFiles": "dashboards/pd/pd.js",
-      "maxDuration": 20
+      "maxDuration": 60
     },
     "api/lb.js": {
       "maxDuration": 60

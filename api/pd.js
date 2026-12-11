@@ -1,4 +1,4 @@
-// GET /api/pd/<route>  ->  one function, four handlers.
+// GET /api/pd/<route>  ->  one function, several handlers.
 //
 // Vercel counts every non-underscore file under api/ as a separate serverless
 // function, and the plan caps them. Four PD routes would spend four slots, so
@@ -16,6 +16,7 @@ const ROUTES = {
   hourly: require('./_pd/hourly.js'),
   oembed: require('./_pd/oembed.js'),
   posthog: require('./_pd/posthog.js'),
+  trading: require('./_pd/trading.js'),
 };
 
 module.exports = async (req, res) => {
