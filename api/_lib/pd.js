@@ -2,7 +2,8 @@
 // Not a route: Vercel skips files under api/ whose path segment starts with "_".
 //
 // Upstreams (all read-only, none of them usable directly from the browser):
-//   stats.outcome.xyz     - builder volume, daily and hourly. Sends no CORS
+//   stats.outcome.xyz     - SUNSET Dec 2026, no longer called; builder volume
+//                           now comes from Snowflake (builder-volume.js). Sent no CORS
 //                           headers, so every call is made from here.
 //   docs.google.com       - the PD and World Cup Campaign Tracker sheets, as
 //                           CSV exports. Link-readable, cached by Google.

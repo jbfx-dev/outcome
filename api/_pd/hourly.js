@@ -1,13 +1,14 @@
 // GET /api/pd/hourly?builder=outcome|hl&hours=48
 //
-// Proxies the per-builder hourly volume endpoint, which powers the intra-day
-// pacing curve. Upstream requires an explicit builder and caps the window at
-// 168 hours; both are enforced here so a bad query never reaches it.
+// Per-builder hourly volume from Snowflake (api/_lib/builder-volume.js), which
+// powers the intra-day pacing curve. Replaced stats.outcome.xyz, sunset in Dec
+// 2026. The window is capped at 168 hours.
 //
 // The builder is a key, not an address: the page only ever needs these two,
 // and keeping it closed means this cannot be pointed at arbitrary input.
 
 const L = require('../_lib/pd.js');
+const BV = require('../_lib/builder-volume.js');
 const D = L.D;
 
 const BUILDERS = {
@@ -28,11 +29,7 @@ module.exports = async (req, res) => {
     if (!Number.isFinite(hours) || hours < 1) hours = 48;
     hours = Math.min(hours, MAX_HOURS);
 
-    const url =
-      L.STATS + '/api/builder/hourly?builder=' + encodeURIComponent(builder) +
-      '&hours=' + hours;
-
-    const api = await L.cached(`hr:${key}:${hours}`, 60000, () => L.fetchJSON(url));
+    const api = await L.cached(`hr:${key}:${hours}`, 5 * 60000, () => BV.hourly(key, hours));
 
     L.send(
       res, 200,
@@ -45,7 +42,7 @@ module.exports = async (req, res) => {
         series: api.series || {},
         fetchedAt: new Date().toISOString(),
       },
-      's-maxage=60, stale-while-revalidate=120'
+      's-maxage=300, stale-while-revalidate=900'
     );
   } catch (err) {
     L.fail(res, err);
