@@ -283,3 +283,15 @@ layered on top only once it arrives. A deleted post, a 4 s timeout or a blocked
 There is no build step. For the API routes, either `vercel dev`, or serve the
 directory with any static server and proxy `/api/pd/*` to the handlers — each
 one is a plain `(req, res)` function with `req.query`.
+
+## Trading charts (Snowflake)
+
+Six cards in the TRADING · SNOWFLAKE section: interface vs API, volume by category, volume by event (click a band for its daily volume), retention by weekly cohort, new and returning traders, traders by size.
+
+- Client: `dashboards/pd/trading.js`. Route: `GET /api/pd/trading?chart=interface|category|events|wallets&c=pd|v3` (`api/_pd/trading.js`), Snowflake client in `api/_lib/snowflake.js`.
+- Source: `MAINNET_PSA.HYDROMANCER` fills, outcomes and questions. Interface figures from PostHog `trade_placed` (`notionalUsd`, `walletAddress`).
+- Counting: trades only (buys and sells). Each fill side carries half the trade value, so totals count each trade once. stats.outcome.xyz counts both sides, so its figures are double.
+- Wallet history starts at the first Outcome-code fill on 19 May. Launch days 29 to 30 Aug fold into the week of 31 Aug. Weekly charts stop at the last full week.
+- Cache: 10 minutes in the function, `s-maxage=900, stale-while-revalidate=3600` at the CDN. The page refreshes every 15 minutes.
+- Env (Vercel): `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PRIVATE_KEY` (PKCS8 PEM, `\n` escapes fine), `SNOWFLAKE_WAREHOUSE`, optional `SNOWFLAKE_ROLE` and `SNOWFLAKE_HOST`. Key-pair auth only, read-only user. Without them the route returns 503 `snowflake_not_configured` and the cards show "Snowflake not connected yet".
+- Tests: `node api/_pd/trading.test.js`.
